@@ -116,6 +116,19 @@ public partial class Splash : ISplash
     }
 
     /// <inheritdoc />
+    public void ReplaceLastInfo(string message)
+    {
+        _logger.LogInformation(message);
+        DispatchIfRequired(() =>
+        {
+            if (Messages.Items.Count == 0)
+                Messages.Items.Add(message);
+            else
+                Messages.Items[Messages.Items.Count - 1] = message;
+        });
+    }
+
+    /// <inheritdoc />
     void ISplash.Show()
     {
         _logger.LogInformation("Splash window action {action}.", nameof(Show));

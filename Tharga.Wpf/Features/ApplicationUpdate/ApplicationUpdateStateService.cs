@@ -98,9 +98,9 @@ internal abstract class ApplicationUpdateStateServiceBase : IApplicationUpdateSt
 
     protected virtual string ExeLocation { get; } = string.Empty;
 
-    protected void OnUpdateInfoEvent(object sender, string message)
+    protected void OnUpdateInfoEvent(object sender, string message, bool replacesPrevious = false)
     {
-        UpdateInfoEvent?.Invoke(sender, new UpdateInfoEventArgs(message));
+        UpdateInfoEvent?.Invoke(sender, new UpdateInfoEventArgs(message, replacesPrevious));
     }
 
     protected abstract Task UpdateAsync(string clientLocation);
@@ -216,7 +216,15 @@ internal abstract class ApplicationUpdateStateServiceBase : IApplicationUpdateSt
     private void ApplicationUpdateStateService_UpdateInfoEvent(object sender, UpdateInfoEventArgs e)
     {
         AddLogString($"{e.Message}");
-        _splash?.UpdateInfo(e.Message);
+        ShowUpdateInfo(_splash, e);
+    }
+
+    internal static void ShowUpdateInfo(ISplash splash, UpdateInfoEventArgs e)
+    {
+        if (e.ReplacesPrevious)
+            splash?.ReplaceLastInfo(e.Message);
+        else
+            splash?.UpdateInfo(e.Message);
     }
 
     private async Task UpdateClientApplication(string source, bool silent = false)

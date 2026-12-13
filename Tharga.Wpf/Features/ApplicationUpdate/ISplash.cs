@@ -9,6 +9,13 @@ public interface ISplash
     /// <param name="message">The message to display.</param>
     void UpdateInfo(string message);
 
+    /// <summary>Replaces the most recent informational message, for a message that updates in place such as a counter. The default implementation adds it as a new message, so existing implementations keep working without change.</summary>
+    /// <param name="message">The message that replaces the most recent one.</param>
+    void ReplaceLastInfo(string message)
+    {
+        UpdateInfo(message);
+    }
+
     /// <summary>Shows the splash screen.</summary>
     void Show();
 
