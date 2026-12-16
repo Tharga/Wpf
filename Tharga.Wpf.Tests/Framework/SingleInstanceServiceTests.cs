@@ -4,7 +4,9 @@ namespace Tharga.Wpf.Tests.Framework;
 
 public class SingleInstanceServiceTests
 {
-    private const string TestAppName = "TestApp_SingleInstance";
+    // The mutex and the pipe are shared by every process on the machine, so the name is unique per test run.
+    // With a fixed name, two overlapping runs take each other's lock and signal.
+    private static readonly string TestAppName = $"TestApp_SingleInstance_{Guid.NewGuid():N}_";
 
     [Fact]
     public void TryAcquire_FirstInstance_Returns_True()
@@ -45,9 +47,6 @@ public class SingleInstanceServiceTests
 
         var showCalled = new TaskCompletionSource<bool>();
         service.StartListening(() => showCalled.TrySetResult(true));
-
-        // Give the listener a moment to start.
-        await Task.Delay(100, TestContext.Current.CancellationToken);
 
         SingleInstanceService.SignalExistingInstance(name);
 
