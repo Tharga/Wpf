@@ -35,7 +35,7 @@ public class OrderViewModel(IOrderService orderService) : ViewModelBase
 var orderService = ApplicationBase.GetService<IOrderService>();
 ```
 
-If the requested type was not registered, `GetService<T>` throws `TypeNotRegisteredException`. The accessor is safe to call from any thread; the underlying provider is the same instance that was built during startup.
+If the requested type was not registered, `GetService<T>` throws `InvalidOperationException`. The accessor is safe to call from any thread; the underlying provider is the same instance that was built during startup.
 
 ## Shutdown
 
