@@ -273,7 +273,9 @@ protected override void Options(ThargaWpfOptions thargaWpfOptions)
 ```
 
 ### Update behavior
-When an application update is detected, the splash screen stays open with a progress bar and the close button hidden, so the user knows an update is in progress. With the Velopack update system the progress bar shows the actual download percentage, and the status message states whether a delta or a full package is downloaded — matching Velopack's own fallback decision. If the update fails, the close button reappears with an error message.
+When an application update is detected, the splash screen stays open with a progress bar and the close button hidden, so the user knows an update is in progress. With the Velopack update system the progress bar shows the actual download percentage, and the status message states whether a delta or a full package is downloaded — matching Velopack's own fallback decision. During a delta update the message counts the deltas as they finish downloading, on one line that updates in place: `Downloading version 3.3.1 (delta 1 of 2).` becomes `(delta 2 of 2)`, then `Applying 2 deltas.` follows on a new line. If Velopack falls back to the full package, the line changes to `(full)`. If the update fails, the close button reappears with an error message.
+
+A custom `ISplash` receives the counter through `ReplaceLastInfo(string message)`. Its default implementation calls `UpdateInfo`, so an existing implementation keeps working and shows each count as a new line.
 
 ## ClickOnce application update
 This features uses [Velopack](https://www.nuget.org/packages/Velopack) for updates.

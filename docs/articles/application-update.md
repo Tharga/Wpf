@@ -25,9 +25,19 @@ protected override void Options(ThargaWpfOptions options)
 this.StartMainWindow<MainWindow>(showSplash: true, checkForUpdates: true);
 ```
 
-The splash appears, Velopack queries the update URL, and if a new release is available the splash stays open (close button hidden, progress bar shown) until the install completes. The progress bar shows the actual download percentage, and the "Downloading version …" message states whether the download is a delta or a full package — mirroring Velopack's own fallback rules (more than 10 deltas, or deltas larger than the full package, mean a full download), so the message matches what is actually downloaded. On success the application restarts into the new version. On failure the close button reappears with an error message so the user can dismiss the splash and continue running the current version.
+The splash appears, Velopack queries the update URL, and if a new release is available the splash stays open (close button hidden, progress bar shown) until the install completes. The progress bar shows the actual download percentage, and the "Downloading version …" message states whether the download is a delta or a full package — mirroring Velopack's own fallback rules (more than 10 deltas, or deltas larger than the full package, mean a full download), so the message matches what is actually downloaded. During a delta update the message also counts the deltas as they finish downloading, on one line that updates in place, then adds a line when they are applied:
+
+```
+Downloading version 3.3.1 (delta 1 of 2).    <- becomes (delta 2 of 2)
+Applying 2 deltas.
+Installing.
+```
+
+Velopack downloads up to four deltas at a time and applies them all in one step, so the counter follows finished downloads; a download that fails is not counted. If applying the deltas fails, Velopack falls back to the full package and the line changes to `Downloading version 3.3.1 (full).` On success the application restarts into the new version. On failure the close button reappears with an error message so the user can dismiss the splash and continue running the current version.
 
 A custom `ISplash` implementation can override `SetProgress(int percent)` to receive the download percentage; the default implementation is a no-op, so existing implementations keep working unchanged.
+
+The delta counter reaches a custom `ISplash` through `ReplaceLastInfo(string message)`, which should replace the last message rather than add one. Its default implementation calls `UpdateInfo`, so an implementation that does not override it shows each count as a new line.
 
 ## On-demand check
 
@@ -46,6 +56,8 @@ update.UpdateInfoEvent += (_, args) =>
     // args carries version info — show a dialog, a tray balloon, etc.
 };
 ```
+
+`args.ReplacesPrevious` is `true` when the message is the next state of the previous one, such as the next step of the delta counter, so your UI can update that message instead of adding another.
 
 ## Periodic timer
 

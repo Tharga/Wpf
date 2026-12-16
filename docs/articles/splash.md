@@ -102,4 +102,4 @@ You lose the built-in update / license / progress UX — implement them yourself
 
 ## Update behaviour
 
-When an application update is detected, the splash stays open with a progress bar and the close button **hidden**, so the user knows an update is in progress. With the Velopack update system the bar shows the actual download percentage (custom `ISplash` implementations receive it via `SetProgress`). If the update fails, the close button reappears with an error message. See [Application update](application-update.md).
+When an application update is detected, the splash stays open with a progress bar and the close button **hidden**, so the user knows an update is in progress. With the Velopack update system the bar shows the actual download percentage (custom `ISplash` implementations receive it via `SetProgress`), and during a delta update the message counts the deltas on one line: `(delta 1 of 2)`, then `(delta 2 of 2)` (custom implementations receive each step via `ReplaceLastInfo`). If the update fails, the close button reappears with an error message. See [Application update](application-update.md).

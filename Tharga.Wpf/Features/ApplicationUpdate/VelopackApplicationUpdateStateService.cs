@@ -24,7 +24,8 @@ internal class VelopackApplicationUpdateStateService : ApplicationUpdateStateSer
     {
         _logger.LogInformation("Velopack UpdateAsync start. clientLocation={ClientLocation}", clientLocation);
 
-        var mgr = new UpdateManager(clientLocation, new UpdateOptions { MaximumDeltasBeforeFallback = MaximumDeltasBeforeFallback });
+        var source = DeltaCountingUpdateSource.Create(clientLocation);
+        var mgr = new UpdateManager(source, new UpdateOptions { MaximumDeltasBeforeFallback = MaximumDeltasBeforeFallback });
         if (!mgr.IsInstalled)
         {
             var message = $"{_options.ApplicationShortName} is not installed.";
@@ -43,14 +44,34 @@ internal class VelopackApplicationUpdateStateService : ApplicationUpdateStateSer
             return;
         }
 
-        var msg = VelopackUpdateMessage.Build(
-            $"{newVersion.TargetFullRelease.Version}",
-            newVersion.DeltasToTarget.Length,
+        var targetVersion = $"{newVersion.TargetFullRelease.Version}";
+        var deltaCount = newVersion.DeltasToTarget.Length;
+        var usesDeltas = VelopackUpdateMessage.UsesDeltas(
+            deltaCount,
             newVersion.DeltasToTarget.Sum(x => x.Size),
             newVersion.TargetFullRelease.Size,
             MaximumDeltasBeforeFallback);
+        var msg = usesDeltas
+            ? VelopackUpdateMessage.BuildDelta(targetVersion, 0, deltaCount)
+            : VelopackUpdateMessage.BuildFull(targetVersion);
 
         _logger.LogInformation("Velopack UpdateAsync: update available - {Msg}.", msg);
+
+        if (usesDeltas)
+        {
+            source.DeltaDownloaded += (_, finishedCount) =>
+            {
+                if (finishedCount < deltaCount)
+                    OnUpdateInfoEvent(this, $"Downloading {VelopackUpdateMessage.BuildDelta(targetVersion, finishedCount, deltaCount)}.", replacesPrevious: true);
+                else if (finishedCount == deltaCount)
+                    OnUpdateInfoEvent(this, VelopackUpdateMessage.BuildApplying(deltaCount));
+            };
+            source.FullDownloadStarted += (_, _) =>
+            {
+                _logger.LogInformation("Velopack UpdateAsync: delta update fell back to the full package.");
+                OnUpdateInfoEvent(this, $"Downloading {VelopackUpdateMessage.BuildFull(targetVersion)}.", replacesPrevious: true);
+            };
+        }
 
         // Now we know there is a real download about to happen — show progress bar.
         _splash?.ShowProgress();

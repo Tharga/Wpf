@@ -10,6 +10,16 @@ public class UpdateInfoEventArgsTests
         var args = new UpdateInfoEventArgs("Update available");
 
         Assert.Equal("Update available", args.Message);
+        Assert.False(args.ReplacesPrevious);
+    }
+
+    [Fact]
+    public void Constructor_Sets_Replaces_Previous()
+    {
+        var args = new UpdateInfoEventArgs("Downloading version 2.4.1 (delta 2 of 2).", true);
+
+        Assert.Equal("Downloading version 2.4.1 (delta 2 of 2).", args.Message);
+        Assert.True(args.ReplacesPrevious);
     }
 }
 

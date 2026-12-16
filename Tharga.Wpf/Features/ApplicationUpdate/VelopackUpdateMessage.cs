@@ -2,13 +2,26 @@ namespace Tharga.Wpf.ApplicationUpdate;
 
 internal static class VelopackUpdateMessage
 {
-    public static string Build(string targetVersion, int deltaCount, long deltaSize, long fullSize, int maximumDeltasBeforeFallback)
+    public static bool UsesDeltas(int deltaCount, long deltaSize, long fullSize, int maximumDeltasBeforeFallback)
     {
-        var usesDeltas = deltaCount > 0 && deltaCount <= maximumDeltasBeforeFallback && deltaSize <= fullSize;
-        if (!usesDeltas) return $"version {targetVersion} (full)";
+        return deltaCount > 0 && deltaCount <= maximumDeltasBeforeFallback && deltaSize <= fullSize;
+    }
 
-        return deltaCount == 1
-            ? $"version {targetVersion} (delta)"
-            : $"version {targetVersion} ({deltaCount} deltas)";
+    public static string BuildDelta(string targetVersion, int finishedCount, int totalCount)
+    {
+        var current = Math.Min(finishedCount + 1, totalCount);
+        return $"version {targetVersion} (delta {current} of {totalCount})";
+    }
+
+    public static string BuildFull(string targetVersion)
+    {
+        return $"version {targetVersion} (full)";
+    }
+
+    public static string BuildApplying(int totalCount)
+    {
+        return totalCount == 1
+            ? "Applying 1 delta."
+            : $"Applying {totalCount} deltas.";
     }
 }
