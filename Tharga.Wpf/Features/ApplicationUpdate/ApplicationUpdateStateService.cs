@@ -39,7 +39,8 @@ internal abstract class ApplicationUpdateStateServiceBase : IApplicationUpdateSt
     /// </summary>
     protected bool _persistentCloseButton;
 
-    internal static readonly List<string> UpdateLog = new();
+    internal const int UpdateLogCapacity = 500;
+    internal static readonly UpdateLogBuffer UpdateLog = new(UpdateLogCapacity);
 
     protected ApplicationUpdateStateServiceBase(IConfiguration configuration, ILoggerFactory loggerFactory, ILicenseClient licenseClient, IApplicationDownloadService applicationDownloadService, ITabNavigationStateService tabNavigationStateService, ThargaWpfOptions options, Window mainWindow)
     {
@@ -119,7 +120,7 @@ internal abstract class ApplicationUpdateStateServiceBase : IApplicationUpdateSt
     protected void AddLogString(string message)
     {
         var now = DateTime.UtcNow;
-        var msg = $"{now:yyyy-MM-dd hh:mm:ss} {message}";
+        var msg = $"{now:yyyy-MM-dd HH:mm:ss} {message}";
 
         if (_options.Debug)
         {
