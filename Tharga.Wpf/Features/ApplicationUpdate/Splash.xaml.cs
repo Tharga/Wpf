@@ -230,15 +230,16 @@ public partial class Splash : ISplash
 
     private void Client_RequestNavigate(object sender, RequestNavigateEventArgs e)
     {
-        _logger.LogInformation("{action} Start process /c start {uri}/RELEASES", nameof(Client_RequestNavigate), e.Uri.AbsoluteUri);
-        Process.Start(new ProcessStartInfo("cmd", $"/c start {e.Uri.AbsoluteUri}/RELEASES") { CreateNoWindow = true });
+        var releases = UpdateLocationLink.ReleasesUri(e.Uri);
+        _logger.LogInformation("{action} Open {uri}", nameof(Client_RequestNavigate), releases.AbsoluteUri);
+        Process.Start(UpdateLocationLink.OpenInShell(releases));
         e.Handled = true;
     }
 
     private void ClientSource_RequestNavigate(object sender, RequestNavigateEventArgs e)
     {
-        _logger.LogInformation("{action} Start process /c start {uri}", nameof(ClientSource_RequestNavigate), e.Uri.AbsoluteUri);
-        Process.Start(new ProcessStartInfo("cmd", $"/c start {e.Uri.AbsoluteUri}") { CreateNoWindow = true });
+        _logger.LogInformation("{action} Open {uri}", nameof(ClientSource_RequestNavigate), e.Uri.AbsoluteUri);
+        Process.Start(UpdateLocationLink.OpenInShell(e.Uri));
         e.Handled = true;
     }
 
@@ -251,7 +252,7 @@ public partial class Splash : ISplash
     {
         var sb = new StringBuilder();
         sb.AppendLine($"{ExeLocation.ToolTip}");
-        foreach (var log in ApplicationUpdateStateServiceBase.UpdateLog)
+        foreach (var log in ApplicationUpdateStateServiceBase.UpdateLog.Snapshot())
         {
             sb.AppendLine(log);
         }

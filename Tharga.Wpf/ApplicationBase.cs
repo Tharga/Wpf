@@ -164,10 +164,15 @@ public abstract class ApplicationBase : Application
     {
         services.AddTransient<TabNavigatorViewModel>();
         services.AddSingleton<ITabNavigationStateService>(s => new TabNavigationStateService(options, s));
-        foreach (var tabViewTab in TypeHelper.GetTypesBasedOn<TabView>())
+        foreach (var tabViewTab in GetTabViewTypes())
         {
             services.AddTransient(tabViewTab);
         }
+    }
+
+    internal static IEnumerable<Type> GetTabViewTypes(IEnumerable<Assembly> assemblies = null)
+    {
+        return AssemblyService.GetTypes<TabView>(x => !x.IsAbstract, assemblies).Select(x => x.AsType());
     }
 
     private static void RegisterIconTray(ThargaWpfOptions options, IServiceCollection services)
